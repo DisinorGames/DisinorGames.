@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Space Zombie District V5</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #02030a;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  height: 100%;
+  overflow: hidden;
+}
+#gameContainer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: radial-gradient(circle at center, #050816 0, #02030a 70%);
+}
+h1 {
+  margin: 10px 0;
+  color: #ff3b3b;
+  text-shadow: 0 0 14px #ff0000;
+  letter-spacing: 2px;
+}
+#hud {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+#hudBar {
+  margin-top: 4px;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  font-size: 11px;
+  opacity: 0.9;
+}
+#canvasWrapper {
+  border: 4px solid #3b5f2b;
+  box-shadow: 0 0 25px #ff0000;
+  position: relative;
+  background:
+    url("data:image/svg+xml,%3Csvg width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 150 Q40 120 70 150 T130 150' stroke='%236b8f3b' stroke-width='4' fill='none'/%3E%3Cpath d='M20 10 Q50 40 80 10 T140 10' stroke='%236b8f3b' stroke-width='3' fill='none'/%3E%3Ccircle cx='30' cy='30' r='3' fill='%23ff0000'/%3E%3Ccircle cx='120' cy='140' r='3' fill='%23ff0000'/%3E%3C/svg%3E") repeat;
+}
+canvas {
+  background: #05060b;
+  display: block;
+}
+#controls {
+  margin-top: 8px;
+  font-size: 12px;
+  opacity: 0.9;
+  text-align: center;
+}
+button {
+  margin-top: 6px;
+  padding: 6px 12px;
+  background: #1b2416;
+  color: #f5f5f5;
+  border: 1px solid #6b8f3b;
+  cursor: pointer;
+  transition: 0.15s;
+  margin-inline: 4px;
+  text-shadow: 0 0 4px #000;
+}
+button:hover {
+  background: #ff3b3b;
+  color: #050608;
+  box-shadow: 0 0 10px #ff0000;
+  border-color: #ff0000;
+}
+#ammoHud {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 200px;
+  padding: 10px;
+  background: rgba(5, 8, 10, 0.92);
+  border: 2px solid #4caf50;
+  box-shadow: 0 0 12px rgba(0,0,0,0.8);
+  font-family: "Consolas", monospace;
+  font-size: 12px;
+  color: #e0ffe0;
+  z-index: 2000;
+}
+#ammoHudTitle {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #8bc34a;
+  margin-bottom: 4px;
+}
+#ammoHudGun {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+#ammoHudAmmo {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+#ammoHudHeatLabel, #ammoHudArmorLabel {
+  font-size: 10px;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+#ammoHudHeatBar, #ammoHudArmorBar {
+  width: 100%;
+  height: 6px;
+  background: #111;
+  border: 1px solid #355a3a;
+  margin-bottom: 6px;
+  box-sizing: border-box;
+}
+.barFill {
+  height: 100%;
+  width: 0%;
+  background: #4caf50;
+}
+#upgradeShop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 380px;
+  padding: 20px;
+  background: #050608;
+  border: 3px solid #6b8f3b;
+  box-shadow: 0 0 25px #ff0000;
+  display: none;
+  text-align: center;
+  color: white;
+  font-family: Arial;
+  z-index: 999;
+  background-image: linear-gradient(135deg, rgba(20,40,20,0.8), rgba(10,5,5,0.95));
+}
+#upgradeShop h2 {
+  color: #ff3b3b;
+  margin-top: 0;
+  text-shadow: 0 0 8px #ff0000;
+}
+.upgRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 6px 0;
+}
+.upgBtn {
+  width: 160px;
+  padding: 8px;
+  background: #1b2416;
+  color: white;
+  border: 1px solid #6b8f3b;
+  cursor: pointer;
+  transition: 0.15s;
+  text-shadow: 0 0 3px #000;
+}
+.upgBtn:hover {
+  background: #ff3b3b;
+  color: #111;
+  box-shadow: 0 0 10px #ff0000;
+  border-color: #ff0000;
+}
+.upgPreview {
+  width: 60px;
+  height: 60px;
+  background: #0a0f0a;
+  border: 2px solid #6b8f3b;
+  box-shadow: inset 0 0 10px #000;
+}
+.upgPrice {
+  width: 50px;
+  text-align: right;
+  font-size: 12px;
+  color: #8bc34a;
+}
+#preview3D {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  width: 220px;
+  height: 220px;
+  background: #050608;
+  border: 3px solid #6b8f3b;
+  box-shadow: 0 0 20px #ff0000;
+  display: block;
+  z-index: 900;
+}
+#previewCanvas {
+  width: 100%;
+  height: 100%;
+}
+#highScoreUI {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 180px;
+  padding: 10px;
+  background: rgba(5, 8, 10, 0.92);
+  border: 2px solid #ff3b3b;
+  box-shadow: 0 0 12px #ff0000;
+  font-family: "Consolas", monospace;
+  font-size: 12px;
+  color: #ffe0e0;
+  display: none;
+  z-index: 2000;
+}
+#highScoreTitle {
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #ff7777;
+}
+#mainMenu {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #050816 0, #02030a 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  text-align: center;
+}
+#mainMenu h1 {
+  font-size: 32px;
+  color: #ff3b3b;
+  text-shadow: 0 0 18px #ff0000;
+}
+#mainMenu p {
+  font-size: 14px;
+  opacity: 0.9;
+}
+#vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.85) 100%),
+    radial-gradient(circle at 10% 10%, rgba(120,0,0,0.5) 0, transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(120,0,0,0.5) 0, transparent 40%);
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 10;
+}
+#starsOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #ffffff 0, transparent 60%),
+    radial-gradient(1.5px 1.5px at 80% 30%, #a0c0ff 0, transparent 60%),
+    radial-gradient(1.5px 1.5px at 30% 80%, #ffffff 0, transparent 60%),
+    radial-gradient(2px 2px at 60% 60%, #a0c0ff 0, transparent 60%);
+  opacity: 0.6;
+  z-index: 0;
+}
+#merchantUI {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:360px;
+  padding:18px;
+  background:radial-gradient(circle at top,#120018 0,#050008 60%);
+  border:3px solid #8a2be2;
+  box-shadow:0 0 25px #ff0000;
+  color:#f5e9ff;
+  font-family:Arial, sans-serif;
+  display:none;
+  z-index:1500;
+  text-align:center;
+}
+#merchantTitle {
+  font-size:18px;
+  margin-bottom:6px;
+  color:#ff3bff;
+  text-shadow:0 0 8px #ff00ff;
+}
+#merchantSubtitle {
+  font-size:11px;
+  margin-bottom:10px;
+  opacity:0.8;
+}
+.merchantOffer {
+  margin:6px 0;
+  padding:6px;
+  border:1px solid #8a2be2;
+  background:rgba(10,0,20,0.7);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+}
+.merchantOffer button {
+  padding:4px 8px;
+  font-size:11px;
+  background:#2b1038;
+  border:1px solid #ff3bff;
+}
+.merchantOffer button:hover {
+  background:#ff3bff;
+  color:#120018;
+}
+</style>
+</head>
+<body>
+<div id="gameContainer">
+  <div id="starsOverlay"></div>
+  <h1>Space Zombie District V5</h1>
+  <div id="hud">
+    <div>
+      Health: <span id="health">100</span> |
+      Armor: <span id="armor">0</span> |
+      Score: <span id="score">0</span> |
+      Wave: <span id="wave">1</span> |
+      Upgrade Points: <span id="upgHud">0</span>
+    </div>
+    <div id="hudBar">
+      <span>Gun: <span id="gunName">Pistol</span></span>
+      <span>| Ammo: <span id="ammo">∞</span></span>
+      <span>| Combo: <span id="combo">1x</span></span>
+      <span>| Temp: <span id="heat">0%</span></span>
+    </div>
+  </div>
+  <div id="canvasWrapper">
+    <canvas id="gameCanvas" width="640" height="360"></canvas>
+  </div>
+  <div id="controls">
+    Move: W A S D | Aim: Mouse | Shoot: Left Click | Shop: U | Guns: 1/2/3 | Reload: R  
+    <br />
+    <button id="startBtn">Start Game</button>
+    <button id="openShopBtn">Open Shop</button>
+    <button id="summonMerchantBtn">Summon Merchant (25 pts)</button>
+  </div>
+</div>
+
+<div id="ammoHud">
+  <div id="ammoHudTitle">AMMO SYSTEM</div>
+  <div id="ammoHudGun">PISTOL</div>
+  <div id="ammoHudAmmo">AMMO: 012 | 012</div>
+  <div id="ammoHudHeatLabel">
+    <span>HEAT</span><span id="ammoHudHeatText">0%</span>
+  </div>
+  <div id="ammoHudHeatBar"><div id="ammoHudHeatFill" class="barFill"></div></div>
+  <div id="ammoHudArmorLabel">
+    <span>ARMOR</span><span id="ammoHudArmorText">0</span>
+  </div>
+  <div id="ammoHudArmorBar"><div id="ammoHudArmorFill" class="barFill"></div></div>
+</div>
+
+<div id="upgradeShop">
+  <h2>UPGRADE SHOP</h2>
+  <p>Upgrade Points: <span id="upgPoints">0</span></p>
+  <div id="upgradeList"></div>
+  <button id="closeShop">Close</button>
+</div>
+
+<div id="preview3D">
+  <canvas id="previewCanvas"></canvas>
+</div>
+
+<div id="highScoreUI">
+  <div id="highScoreTitle">HIGH SCORES</div>
+  <div id="highScoreList"></div>
+</div>
+
+<div id="mainMenu">
+  <h1>Space Zombie District</h1>
+  <p>Survive. Upgrade. Evolve. Become unstoppable.</p>
+  <button id="menuStart">Play</button>
+  <button id="menuInstructions">Controls</button>
+  <p style="margin-top:10px; opacity:0.8;">
+    WASD to move • Mouse to aim • Click to shoot • U for shop • 1/2/3 to switch guns • R to reload
+  </p>
+</div>
+
+<div id="vignette"></div>
+
+<div id="merchantUI">
+  <div id="merchantTitle">THE VOID MERCHANT</div>
+  <div id="merchantSubtitle">“̷T̷h̷e̷ ̷v̷o̷i̷d̷ ̷o̷f̷f̷e̷r̷s̷…̷ ̷t̷r̷a̷d̷e̷.̷”</div>
+  <div id="merchantOffers"></div>
+  <div style="margin-top:10px;font-size:11px;opacity:0.8;">
+    He leaves in <span id="merchantTimer">10</span>s or when you buy.
+  </div>
+</div>
+
+<script>
+// ===== CORE SETUP =====
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const healthEl = document.getElementById("health");
+const armorEl = document.getElementById("armor");
+const scoreEl = document.getElementById("score");
+const waveEl = document.getElementById("wave");
+const upgHudEl = document.getElementById("upgHud");
+const gunNameEl = document.getElementById("gunName");
+const comboEl = document.getElementById("combo");
+const ammoEl = document.getElementById("ammo");
+const heatEl = document.getElementById("heat");
+const startBtn = document.getElementById("startBtn");
+const openShopBtn = document.getElementById("openShopBtn");
+const summonMerchantBtn = document.getElementById("summonMerchantBtn");
+const ammoHudGun = document.getElementById("ammoHudGun");
+const ammoHudAmmo = document.getElementById("ammoHudAmmo");
+const ammoHudHeatText = document.getElementById("ammoHudHeatText");
+const ammoHudHeatFill = document.getElementById("ammoHudHeatFill");
+const ammoHudArmorText = document.getElementById("ammoHudArmorText");
+const ammoHudArmorFill = document.getElementById("ammoHudArmorFill");
+const shop = document.getElementById("upgradeShop");
+const upgPointsEl = document.getElementById("upgPoints");
+const closeShop = document.getElementById("closeShop");
+const upgradeList = document.getElementById("upgradeList");
+const mainMenu = document.getElementById("mainMenu");
+const menuStart = document.getElementById("menuStart");
+const menuInstructions = document.getElementById("menuInstructions");
+const vignette = document.getElementById("vignette");
+const highScoreUI = document.getElementById("highScoreUI");
+const highScoreList = document.getElementById("highScoreList");
+const preview3D = document.getElementById("preview3D");
+const previewCanvas = document.getElementById("previewCanvas");
+const pctx = previewCanvas.getContext("2d");
+const merchantUI = document.getElementById("merchantUI");
+const merchantOffersEl = document.getElementById("merchantOffers");
+const merchantTimerEl = document.getElementById("merchantTimer");
+
+const WIDTH = canvas.width;
+const HEIGHT = canvas.height;
+
+let keys = {};
+let mouse = { x: WIDTH / 2, y: HEIGHT / 2, down: false };
+let bullets = [];
+let tracers = [];
+let casings = [];
+let zombies = [];
+let pickups = [];
+let lastTime = 0;
+let spawnTimer = 0;
+let spawnInterval = 1500;
+let running = false;
+let score = 0;
+let wave = 1;
+let upgradePoints = 0;
+let shootCooldown = 0;
+let shopOpen = false;
+let bossAlive = false;
+let combo = 1;
+let comboTimer = 0;
+let shakeTime = 0;
+let shakeIntensity = 0;
+let heat = 0;
+let overheated = false;
+let totalKills = 0;
+let waveKills = 0;
+let waveTarget = 10;
+let currentGunIndex = 0;
+let ammo = 0;
+let reloading = false;
+let reloadTimer = 0;
+let bestScore = 0;
+let bestWave = 0;
+
+// ===== GUNS =====
+const guns = [
+  { name: "Pistol", baseFireRate: 0.22, baseDamage: 1, baseBulletSpeed: 320, baseShots: 1, mag: 12, reload: 1.2 },
+  { name: "Shotgun", baseFireRate: 0.55, baseDamage: 1.2, baseBulletSpeed: 260, baseShots: 5, mag: 6, reload: 1.6 },
+  { name: "Rifle", baseFireRate: 0.12, baseDamage: 0.9, baseBulletSpeed: 420, baseShots: 1, mag: 24, reload: 1.8 }
+];
+
+const player = {
+  x: WIDTH / 2,
+  y: HEIGHT / 2,
+  r: 14,
+  moveSpeed: 180,
+  health: 100,
+  armor: 0,
+  fireRate: guns[0].baseFireRate,
+  bulletSpeed: guns[0].baseBulletSpeed,
+  damage: guns[0].baseDamage,
+  shotCount: guns[0].baseShots
+};
+
+const upgrades = {
+  fireRate: { id: "fireRate", name: "Fire Rate", level: 0, max: 8, baseCost: 1, cost: 1 },
+  tripleShot: { id: "tripleShot", name: "Multi-Shot", level: 0, max: 3, baseCost: 3, cost: 3 },
+  bulletSpeed: { id: "bulletSpeed", name: "Bullet Speed", level: 0, max: 8, baseCost: 1, cost: 1 },
+  moveSpeed: { id: "moveSpeed", name: "Movement", level: 0, max: 8, baseCost: 1, cost: 1 },
+  damage: { id: "damage", name: "Damage", level: 0, max: 8, baseCost: 2, cost: 2 },
+  armor: { id: "armor", name: "Armor", level: 0, max: 8, baseCost: 2, cost: 2 },
+  reloadSpeed: { id: "reloadSpeed", name: "Reload Speed", level: 0, max: 6, baseCost: 2, cost: 2 },
+  critChance: { id: "critChance", name: "Crit Chance", level: 0, max: 6, baseCost: 3, cost: 3 }
+};
+
+// ===== MERCHANT / BLACK-MARKET =====
+let merchantActive = false;
+let merchantTimeLeft = 0;
+let merchantOffers = [];
+let merchantSpawnPending = false;
+
+const rareUpgrades = {
+  lifesteal: {
+    id: "lifesteal",
+    name: "Lifesteal Rounds",
+    desc: "Heal 5% of damage dealt.",
+    basePrice: 15
+  },
+  explosive: {
+    id: "explosive",
+    name: "Explosive Ammo",
+    desc: "Bullets explode on hit.",
+    basePrice: 18
+  },
+  drone: {
+    id: "drone",
+    name: "Auto-Turret Drone",
+    desc: "Drone follows and shoots.",
+    basePrice: 22
+  },
+  regenShield: {
+    id: "regenShield",
+    name: "Shield Regeneration",
+    desc: "Armor slowly regenerates.",
+    basePrice: 16
+  },
+  timeWarp: {
+    id: "timeWarp",
+    name: "Time Warp",
+    desc: "Reload slows all zombies.",
+    basePrice: 17
+  },
+  bloodFrenzy: {
+    id: "bloodFrenzy",
+    name: "Blood Frenzy",
+    desc: "More damage at low HP.",
+    basePrice: 16
+  },
+  piercing: {
+    id: "piercing",
+    name: "Piercing Rounds",
+    desc: "Bullets pass through enemies.",
+    basePrice: 18
+  },
+  ammoFabricator: {
+    id: "ammoFabricator",
+    name: "Ammo Fabricator",
+    desc: "Ammo slowly regenerates.",
+    basePrice: 20
+  },
+
+  // NEW RARES
+  homing: {
+    id: "homing",
+    name: "Homing Bullets",
+    desc: "Bullets slightly curve toward enemies.",
+    basePrice: 20
+  },
+  blackHole: {
+    id: "blackHole",
+    name: "Black Hole Rounds",
+    desc: "Kills create a mini black hole.",
+    basePrice: 30
+  },
+  voidArmor: {
+    id: "voidArmor",
+    name: "Void Armor",
+    desc: "Take 20% less damage.",
+    basePrice: 25
+  },
+  shadowClone: {
+    id: "shadowClone",
+    name: "Shadow Clone",
+    desc: "Clone mirrors your shots.",
+    basePrice: 28
+  },
+  hyperDash: {
+    id: "hyperDash",
+    name: "Hyper Dash",
+    desc: "Double-tap to dash.",
+    basePrice: 22
+  },
+  voidLuck: {
+    id: "voidLuck",
+    name: "Void Luck",
+    desc: "2x pickup drop chance.",
+    basePrice: 18
+  }
+};
+
+const rareOwned = {
+  lifesteal: false,
+  explosive: false,
+  drone: false,
+  regenShield: false,
+  timeWarp: false,
+  bloodFrenzy: false,
+  piercing: false,
+  ammoFabricator: false,
+  homing: false,
+  blackHole: false,
+  voidArmor: false,
+  shadowClone: false,
+  hyperDash: false,
+  voidLuck: false
+};
+
+let drone = null;
+let timeWarpSlowTimer = 0;
+let ammoRegenTimer = 0;
+let shadowClone = null;
+let dashCooldown = 0;
+
+// ===== INPUT =====
+let lastTap = { w:0, a:0, s:0, d:0 };
+
+window.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  const now = performance.now();
+
+  keys[k] = true;
+  if (k === "u") toggleShop();
+  if (k === "1") { currentGunIndex = 0; applyGunStats(); updateAmmoHud(); }
+  if (k === "2") { currentGunIndex = 1; applyGunStats(); updateAmmoHud(); }
+  if (k === "3") { currentGunIndex = 2; applyGunStats(); updateAmmoHud(); }
+  if (k === "r") startReload();
+
+  if (rareOwned.hyperDash) {
+    if (["w","a","s","d"].includes(k)) {
+      if (now - lastTap[k] < 250 && dashCooldown <= 0) {
+        const dashSpeed = 400;
+        if (k === "w") player.y -= dashSpeed;
+        if (k === "s") player.y += dashSpeed;
+        if (k === "a") player.x -= dashSpeed;
+        if (k === "d") player.x += dashSpeed;
+        dashCooldown = 1;
+      }
+      lastTap[k] = now;
+    }
+  }
+});
+window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+canvas.addEventListener("mousemove", e => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - rect.left;
+  mouse.y = e.clientY - rect.top;
+});
+canvas.addEventListener("mousedown", e => { if (e.button === 0) mouse.down = true; });
+canvas.addEventListener("mouseup", e => { if (e.button === 0) mouse.down = false; });
+
+// ===== UTILS =====
+function randomFromArray(arr, count) {
+  const copy = arr.slice();
+  const result = [];
+  while (copy.length > 0 && result.length < count) {
+    const i = Math.floor(Math.random() * copy.length);
+    result.push(copy.splice(i, 1)[0]);
+  }
+  return result;
+}
+
+// ===== GUN / AMMO =====
+function applyGunStats() {
+  const g = guns[currentGunIndex];
+  player.fireRate = g.baseFireRate * Math.pow(0.85, upgrades.fireRate.level);
+  player.bulletSpeed = g.baseBulletSpeed + 60 * upgrades.bulletSpeed.level;
+  player.damage = g.baseDamage + 0.5 * upgrades.damage.level;
+  player.shotCount = Math.max(
+    g.baseShots,
+    upgrades.tripleShot.level > 0 ? (1 + 2 * upgrades.tripleShot.level) : g.baseShots
+  );
+  const reloadMult = Math.pow(0.9, upgrades.reloadSpeed.level);
+  g.effectiveReload = g.reload * reloadMult;
+  gunNameEl.textContent = g.name;
+  ammo = Math.min(ammo || g.mag, g.mag);
+  ammoEl.textContent = reloading ? "..." : ammo + "/" + g.mag;
+  ammoHudGun.textContent = g.name.toUpperCase();
+  ammoHudAmmo.textContent = "AMMO: " + (reloading ? "..." : (ammo.toString().padStart(3, "0") + " | " + g.mag.toString().padStart(3, "0")));
+}
+function updateAmmoHud() {
+  const g = guns[currentGunIndex];
+  ammoHudGun.textContent = g.name.toUpperCase();
+  ammoHudAmmo.textContent = "AMMO: " + (reloading ? "..." : (ammo.toString().padStart(3, "0") + " | " + g.mag.toString().padStart(3, "0")));
+  ammoHudHeatText.textContent = Math.round(heat) + "%";
+  ammoHudHeatFill.style.width = Math.min(100, heat) + "%";
+  ammoHudHeatFill.style.background = overheated ? "#ff5722" : "#4caf50";
+  ammoHudArmorText.textContent = Math.round(player.armor);
+  const armorPercent = Math.min(100, (player.armor / 80) * 100);
+  ammoHudArmorFill.style.width = armorPercent + "%";
+  ammoHudArmorFill.style.background = armorPercent > 66 ? "#4caf50" : armorPercent > 33 ? "#ffc107" : "#ff5722";
+}
+function startReload() {
+  if (reloading) return;
+  const g = guns[currentGunIndex];
+  const mag = g.mag;
+  if (ammo === mag) return;
+  reloading = true;
+  const effectiveReload = g.effectiveReload || g.reload;
+  reloadTimer = effectiveReload;
+  ammoEl.textContent = "...";
+  updateAmmoHud();
+  if (rareOwned.timeWarp) {
+    timeWarpSlowTimer = 3;
+  }
+}
+
+// ===== RESET / START =====
+function resetUpgrades() {
+  for (const key in upgrades) {
+    const u = upgrades[key];
+    u.level = 0;
+    u.cost = u.baseCost;
+  }
+  for (const k in rareOwned) rareOwned[k] = false;
+  drone = null;
+  timeWarpSlowTimer = 0;
+  ammoRegenTimer = 0;
+  shadowClone = null;
+  dashCooldown = 0;
+}
+function resetGame() {
+  player.x = WIDTH / 2;
+  player.y = HEIGHT / 2;
+  player.health = 100;
+  player.armor = 0;
+  bullets = [];
+  tracers = [];
+  casings = [];
+  zombies = [];
+  pickups = [];
+  score = 0;
+  wave = 1;
+  spawnInterval = 1500;
+  upgradePoints = 0;
+  bossAlive = false;
+  combo = 1;
+  comboTimer = 0;
+  heat = 0;
+  overheated = false;
+  reloading = false;
+  reloadTimer = 0;
+  currentGunIndex = 0;
+  ammo = guns[0].mag;
+  totalKills = 0;
+  waveKills = 0;
+  waveTarget = 10;
+  merchantActive = false;
+  merchantSpawnPending = false;
+  merchantUI.style.display = "none";
+  resetUpgrades();
+  applyGunStats();
+  updateAmmoHud();
+  healthEl.textContent = player.health;
+  armorEl.textContent = player.armor;
+  scoreEl.textContent = score;
+  waveEl.textContent = wave;
+  upgHudEl.textContent = upgradePoints;
+  comboEl.textContent = combo.toFixed(1) + "x";
+  heatEl.textContent = Math.round(heat) + "%";
+  highScoreUI.style.display = "none";
+}
+function startGame() {
+  mainMenu.style.display = "none";
+  resetGame();
+  running = true;
+  lastTime = performance.now();
+  spawnTimer = 0;
+  startBtn.textContent = "Restart Game";
+  requestAnimationFrame(loop);
+}
+
+// ===== SPAWN =====
+function spawnZombie(isBoss = false) {
+  const edge = Math.floor(Math.random() * 4);
+  let x, y;
+  const margin = 40;
+  if (edge === 0) { x = Math.random() * WIDTH; y = -margin; }
+  else if (edge === 1) { x = WIDTH + margin; y = Math.random() * HEIGHT; }
+  else if (edge === 2) { x = Math.random() * WIDTH; y = HEIGHT + margin; }
+  else { x = -margin; y = Math.random() * HEIGHT; }
+  if (isBoss) {
+    zombies.push({ x, y, r: 32, speed: 55 + wave * 2, damage: 20, health: 80 + wave * 20, alive: true, boss: true, bleed: 0 });
+    bossAlive = true;
+  } else {
+    zombies.push({ x, y, r: 14, speed: 40 + Math.random() * 30 + wave * 5, damage: 8, health: 3 + wave * 0.7, alive: true, boss: false, bleed: 0 });
+  }
+}
+function spawnPickup(x, y) {
+  const types = ["heal", "nuke", "slow", "shield", "gold", "stamina"];
+  const type = types[Math.floor(Math.random() * types.length)];
+  pickups.push({ x, y, r: 8, type, time: 0 });
+}
+
+// ===== SHOOTING =====
+function spawnCasing(angle) {
+  const speed = 80 + Math.random() * 40;
+  const dir = angle + Math.PI / 2 + (Math.random() - 0.5) * 0.6;
+  casings.push({ x: player.x, y: player.y, vx: Math.cos(dir) * speed, vy: Math.sin(dir) * speed, life: 0.8 });
+}
+function shootBullet(fromClone = false) {
+  if (!fromClone) {
+    if (reloading || overheated) return;
+    const g = guns[currentGunIndex];
+    const mag = g.mag;
+    if (mag !== Infinity) {
+      if (ammo <= 0) { startReload(); return; }
+      ammo--;
+      ammoEl.textContent = ammo + "/" + mag;
+    }
+  }
+  const originX = fromClone && shadowClone ? shadowClone.x : player.x;
+  const originY = fromClone && shadowClone ? shadowClone.y : player.y;
+  const baseAngle = Math.atan2(mouse.y - originY, mouse.x - originX);
+  const g = guns[currentGunIndex];
+  const recoil = (Math.random() - 0.5) * 0.04 * (1 + upgrades.fireRate.level * 0.3);
+  const finalBase = baseAngle + recoil;
+  const shotCount = fromClone ? 1 : player.shotCount;
+  for (let i = 0; i < shotCount; i++) {
+    const spread = (i - (shotCount - 1) / 2) * (g.name === "Shotgun" ? 0.18 : 0.06);
+    const angle = finalBase + spread;
+    const vx = Math.cos(angle) * player.bulletSpeed;
+    const vy = Math.sin(angle) * player.bulletSpeed;
+    bullets.push({ x: originX, y: originY, r: 4, vx, vy });
+    tracers.push({ x1: originX, y1: originY, x2: originX + vx * 0.05, y2: originY + vy * 0.05, life: 0.12 });
+    if (!fromClone) spawnCasing(angle);
+  }
+  if (!fromClone) {
+    heat = Math.min(100, heat + 4);
+    if (heat >= 100) overheated = true;
+    updateAmmoHud();
+  }
+}
+
+// ===== WAVES =====
+function handleWaveProgress() {
+  if (waveKills >= waveTarget) {
+    waveKills = 0;
+    wave++;
+    waveEl.textContent = wave;
+    spawnInterval = Math.max(450, 1500 - wave * 80);
+    const reward = wave * 5;
+    upgradePoints += reward;
+    upgHudEl.textContent = upgradePoints;
+    merchantSpawnPending = true;
+  }
+}
+
+// ===== MERCHANT LOGIC =====
+function rollMerchantSpawn() {
+  if (merchantActive) return;
+  const chance = 0.25;
+  if (Math.random() < chance) {
+    spawnMerchant();
+  }
+}
+function spawnMerchant() {
+  merchantActive = true;
+  merchantTimeLeft = 10;
+  const keys = Object.keys(rareUpgrades).filter(id => !rareOwned[id]);
+  const chosen = randomFromArray(keys, 3);
+  merchantOffers = chosen.map(id => {
+    const data = rareUpgrades[id];
+    return {
+      id,
+      name: data.name,
+      desc: data.desc,
+      price: data.basePrice + Math.floor(wave * 0.7)
+    };
+  });
+  buildMerchantUI();
+  merchantUI.style.display = "block";
+  vignette.style.opacity = 0.5;
+}
+function closeMerchant() {
+  merchantActive = false;
+  merchantUI.style.display = "none";
+  vignette.style.opacity = player.health < 35 ? 0.7 : 0;
+}
+function buildMerchantUI() {
+  merchantOffersEl.innerHTML = "";
+  merchantOffers.forEach(offer => {
+    const row = document.createElement("div");
+    row.className = "merchantOffer";
+    const info = document.createElement("div");
+    info.style.textAlign = "left";
+    info.innerHTML = `<div style="color:#ffb3ff;">${offer.name}</div><div style="font-size:11px;opacity:0.8;">${offer.desc}</div>`;
+    const btn = document.createElement("button");
+    btn.textContent = `${offer.price} pts`;
+    btn.onclick = () => buyMerchantUpgrade(offer.id, offer.price);
+    row.appendChild(info);
+    row.appendChild(btn);
+    merchantOffersEl.appendChild(row);
+  });
+}
+function buyMerchantUpgrade(id, price) {
+  if (upgradePoints < price) return;
+  if (rareOwned[id]) return;
+  upgradePoints -= price;
+  upgHudEl.textContent = upgradePoints;
+  upgPointsEl.textContent = upgradePoints;
+  rareOwned[id] = true;
+  applyRareUpgrade(id);
+  closeMerchant();
+}
+function applyRareUpgrade(id) {
+  if (id === "drone") {
+    drone = { x: player.x + 40, y: player.y - 40, fireCooldown: 0 };
+  }
+  if (id === "homing") rareOwned.homing = true;
+  if (id === "blackHole") rareOwned.blackHole = true;
+  if (id === "voidArmor") rareOwned.voidArmor = true;
+  if (id === "shadowClone") {
+    rareOwned.shadowClone = true;
+    shadowClone = { x: player.x - 40, y: player.y + 40 };
+  }
+  if (id === "hyperDash") rareOwned.hyperDash = true;
+  if (id === "voidLuck") rareOwned.voidLuck = true;
+}
+
+// ===== UPDATE =====
+function update(dt) {
+  if (!running || shopOpen) return;
+
+  comboTimer -= dt;
+  if (comboTimer <= 0) {
+    combo = Math.max(1, combo - 0.1);
+    comboTimer = 0;
+  }
+  comboEl.textContent = combo.toFixed(1) + "x";
+
+  if (heat > 0) {
+    heat -= overheated ? 25 * dt : 10 * dt;
+    if (heat <= 0) { heat = 0; overheated = false; }
+  }
+  heatEl.textContent = Math.round(heat) + "%";
+
+  if (reloading) {
+    reloadTimer -= dt;
+    if (reloadTimer <= 0) {
+      reloading = false;
+      const g = guns[currentGunIndex];
+      const mag = g.mag;
+      ammo = mag;
+      ammoEl.textContent = ammo + "/" + mag;
+    }
+  }
+
+  if (rareOwned.regenShield) {
+    player.armor = Math.min(80, player.armor + 5 * dt);
+  }
+  if (rareOwned.ammoFabricator && !reloading) {
+    ammoRegenTimer += dt;
+    if (ammoRegenTimer >= 1.2) {
+      ammoRegenTimer = 0;
+      const g = guns[currentGunIndex];
+      if (ammo < g.mag) ammo++;
+    }
+  }
+  if (timeWarpSlowTimer > 0) {
+    timeWarpSlowTimer -= dt;
+    if (timeWarpSlowTimer < 0) timeWarpSlowTimer = 0;
+  }
+
+  if (dashCooldown > 0) dashCooldown -= dt;
+
+  let dx = 0, dy = 0;
+  if (keys["w"]) dy -= 1;
+  if (keys["s"]) dy += 1;
+  if (keys["a"]) dx -= 1;
+  if (keys["d"]) dx += 1;
+  const len = Math.hypot(dx, dy);
+  if (len > 0) { dx /= len; dy /= len; }
+  player.x += dx * player.moveSpeed * dt;
+  player.y += dy * player.moveSpeed * dt;
+  player.x = Math.max(player.r, Math.min(WIDTH - player.r, player.x));
+  player.y = Math.max(player.r, Math.min(HEIGHT - player.r, player.y));
+
+  shootCooldown -= dt;
+  if (mouse.down && shootCooldown <= 0) {
+    shootBullet(false);
+    if (rareOwned.shadowClone && shadowClone) {
+      if (Math.random() < 0.5) shootBullet(true);
+    }
+    shootCooldown = player.fireRate;
+  }
+
+  bullets.forEach(b => {
+    if (rareOwned.homing) {
+      let closest = null;
+      let bestDist = 200;
+      zombies.forEach(z => {
+        const d = Math.hypot(z.x - b.x, z.y - b.y);
+        if (d < bestDist) { bestDist = d; closest = z; }
+      });
+      if (closest) {
+        const ang = Math.atan2(closest.y - b.y, closest.x - b.x);
+        b.vx += Math.cos(ang) * 40 * dt;
+        b.vy += Math.sin(ang) * 40 * dt;
+      }
+    }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+  });
+  bullets = bullets.filter(b => b.x > -40 && b.x < WIDTH + 40 && b.y > -40 && b.y < HEIGHT + 40);
+
+  tracers.forEach(t => { t.life -= dt; });
+  tracers = tracers.filter(t => t.life > 0);
+
+  casings.forEach(c => { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 80 * dt; c.life -= dt; });
+  casings = casings.filter(c => c.life > 0);
+
+  spawnTimer += dt * 1000;
+  if (spawnTimer >= spawnInterval) {
+    spawnTimer = 0;
+    if (wave % 5 === 0 && !bossAlive) spawnZombie(true);
+    else for (let i = 0; i < 1 + Math.floor(wave / 2); i++) spawnZombie(false);
+  }
+
+  zombies.forEach(z => {
+    const angle = Math.atan2(player.y - z.y, player.x - z.x);
+    let speed = z.speed;
+    if (timeWarpSlowTimer > 0) speed *= 0.4;
+    z.x += Math.cos(angle) * speed * dt;
+    z.y += Math.sin(angle) * speed * dt;
+    if (z.bleed > 0) z.health -= z.bleed * dt;
+  });
+
+  bullets.forEach((b, bi) => {
+    zombies.forEach((z, zi) => {
+      if (!z.alive) return;
+      const dist = Math.hypot(b.x - z.x, b.y - z.y);
+      if (dist < z.r + b.r) {
+        const baseHeadshot = 0.15;
+        const extraCrit = 0.05 * upgrades.critChance.level;
+        const headshot = Math.random() < (baseHeadshot + extraCrit);
+        let dmg = player.damage * (headshot ? 2 : 1);
+        if (rareOwned.bloodFrenzy) {
+          const missing = 1 - (player.health / 100);
+          dmg *= 1 + missing * 0.7;
+        }
+        z.health -= dmg;
+        z.bleed = Math.max(z.bleed, 1.5);
+        if (rareOwned.lifesteal) {
+          player.health = Math.min(100, player.health + dmg * 0.05);
+        }
+        if (rareOwned.explosive) {
+          zombies.forEach(other => {
+            const d2 = Math.hypot(other.x - z.x, other.y - z.y);
+            if (d2 < 40) {
+              other.health -= dmg * 0.5;
+            }
+          });
+        }
+        if (!rareOwned.piercing) {
+          bullets.splice(bi, 1);
+        }
+        if (z.health <= 0) {
+          if (rareOwned.blackHole) {
+            zombies.forEach(other => {
+              if (!other.alive || other === z) return;
+              const d = Math.hypot(other.x - z.x, other.y - z.y);
+              if (d < 120) {
+                const ang = Math.atan2(z.y - other.y, z.x - other.x);
+                other.x += Math.cos(ang) * 80 * dt;
+                other.y += Math.sin(ang) * 80 * dt;
+              }
+            });
+          }
+          z.alive = false;
+          if (z.boss) bossAlive = false;
+          totalKills++;
+          waveKills++;
+          const gain = Math.round(10 * combo);
+          score += gain;
+          let dropChance = 0.18;
+          if (rareOwned.voidLuck) dropChance *= 2;
+          if (Math.random() < dropChance || z.boss) spawnPickup(z.x, z.y);
+          if (Math.random() < 0.08) upgradePoints += 1;
+          combo = Math.min(5, combo + 0.3);
+          comboTimer = 3;
+          scoreEl.textContent = score;
+          upgHudEl.textContent = upgradePoints;
+          handleWaveProgress();
+        }
+      }
+    });
+  });
+
+  zombies = zombies.filter(z => z.alive);
+
+  zombies.forEach(z => {
+    const dist = Math.hypot(player.x - z.x, player.y - z.y);
+    if (dist < player.r + z.r) {
+      let dmg = z.damage * dt * 2;
+      if (rareOwned.voidArmor) dmg *= 0.8;
+      if (player.armor > 0) {
+        const absorbed = Math.min(player.armor, dmg * 0.6);
+        player.armor -= absorbed;
+        dmg -= absorbed;
+      }
+      player.health -= dmg;
+      shakeTime = 0.2;
+      shakeIntensity = z.boss ? 10 : 5;
+    }
+  });
+
+  pickups.forEach(p => { p.time += dt; });
+  pickups = pickups.filter(p => p.time < 12);
+  pickups.forEach((p, pi) => {
+    const dist = Math.hypot(player.x - p.x, player.y - p.y);
+    if (dist < player.r + p.r) {
+      if (p.type === "heal") player.health = Math.min(100, player.health + 25);
+      else if (p.type === "nuke") { zombies.forEach(z => z.alive = false); zombies = []; }
+      else if (p.type === "slow") zombies.forEach(z => z.speed *= 0.5);
+      else if (p.type === "shield") player.armor += 25;
+      else if (p.type === "gold") { upgradePoints += 5; upgHudEl.textContent = upgradePoints; }
+      else if (p.type === "stamina") player.moveSpeed += 40;
+      pickups.splice(pi, 1);
+    }
+  });
+
+  if (drone) {
+    const dx = player.x + 40 - drone.x;
+    const dy = player.y - 40 - drone.y;
+    drone.x += dx * dt * 4;
+    drone.y += dy * dt * 4;
+    drone.fireCooldown -= dt;
+    if (drone.fireCooldown <= 0 && zombies.length > 0) {
+      let closest = null;
+      let bestDist = Infinity;
+      zombies.forEach(z => {
+        const d = Math.hypot(z.x - drone.x, z.y - drone.y);
+        if (d < bestDist) { bestDist = d; closest = z; }
+      });
+      if (closest) {
+        const ang = Math.atan2(closest.y - drone.y, closest.x - drone.x);
+        const speed = 380;
+        bullets.push({ x: drone.x, y: drone.y, r: 4, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, droneShot: true });
+        drone.fireCooldown = 0.35;
+      }
+    }
+  }
+
+  if (shadowClone) {
+    shadowClone.x += (player.x - 40 - shadowClone.x) * dt * 4;
+    shadowClone.y += (player.y + 40 - shadowClone.y) * dt * 4;
+  }
+
+  if (player.health <= 0) {
+    player.health = 0;
+    running = false;
+    handleGameOver();
+  }
+
+  healthEl.textContent = Math.max(0, player.health.toFixed(0));
+  armorEl.textContent = Math.max(0, player.armor.toFixed(0));
+  vignette.style.opacity = player.health < 35 ? 0.7 : 0;
+
+  if (shakeTime > 0) { shakeTime -= dt; if (shakeTime < 0) shakeTime = 0; }
+
+  if (merchantActive) {
+    merchantTimeLeft -= dt;
+    if (merchantTimeLeft <= 0) {
+      closeMerchant();
+    }
+    merchantTimerEl.textContent = Math.max(0, merchantTimeLeft).toFixed(1);
+  } else if (merchantSpawnPending && zombies.length === 0) {
+    merchantSpawnPending = false;
+    rollMerchantSpawn();
+  }
+
+  updateAmmoHud();
+}
+
+// ===== DRAW =====
+function drawPlayerWithArmor() {
+  const angle = Math.atan2(mouse.y - player.y, mouse.x - player.y);
+  const armorLevel = upgrades.armor.level;
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.rotate(angle);
+  ctx.fillStyle = "#3b8f3b";
+  ctx.beginPath();
+  ctx.arc(0, 0, player.r, 0, Math.PI * 2);
+  ctx.fill();
+  if (armorLevel >= 1) {
+    ctx.fillStyle = "#607d8b";
+    ctx.fillRect(-10, -player.r - 2, 20, 6);
+  }
+  if (armorLevel >= 2) {
+    ctx.fillStyle = "#78909c";
+    ctx.fillRect(-player.r - 3, -6, 6, 12);
+    ctx.fillRect(player.r - 3, -6, 6, 12);
+  }
+  if (armorLevel >= 3) {
+    ctx.fillStyle = "#90a4ae";
+    ctx.fillRect(-8, -4, 16, 8);
+  }
+  if (armorLevel >= 4) {
+    ctx.strokeStyle = "#cfd8dc";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-11, -player.r - 3, 22, 8);
+  }
+  if (armorLevel >= 5) {
+    ctx.strokeStyle = "#00e5ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, player.r + 4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (upgrades.moveSpeed.level > 0) {
+    ctx.fillStyle = "#8bc34a";
+    ctx.fillRect(-6, player.r - 4, 4, 4);
+    ctx.fillRect(2, player.r - 4, 4, 4);
+  }
+  const g = guns[currentGunIndex];
+  let gunLength = player.r + 10;
+  let gunColor = "#222";
+  let muzzleColor = "#ff3b3b";
+  if (g.name === "Pistol") {
+    gunLength = player.r + 10 + upgrades.fireRate.level * 1;
+    gunColor = "#333";
+  } else if (g.name === "Shotgun") {
+    gunLength = player.r + 14 + upgrades.damage.level * 2;
+    gunColor = "#4e342e";
+  } else if (g.name === "Rifle") {
+    gunLength = player.r + 18 + upgrades.bulletSpeed.level * 2;
+    gunColor = "#263238";
+  }
+  if (upgrades.fireRate.level >= 3) gunColor = "#455a64";
+  if (upgrades.bulletSpeed.level >= 3) muzzleColor = "#ffeb3b";
+  if (upgrades.critChance.level > 0) { gunColor = "#b71c1c"; muzzleColor = "#ff5252"; }
+  ctx.fillStyle = gunColor;
+  ctx.fillRect(0, -4, gunLength, 8);
+  ctx.fillStyle = muzzleColor;
+  ctx.beginPath();
+  ctx.arc(gunLength, 0, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ff3b3b";
+  ctx.beginPath();
+  ctx.arc(4, -5, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+function draw() {
+  let offsetX = 0, offsetY = 0;
+  if (shakeTime > 0) {
+    offsetX = (Math.random() - 0.5) * shakeIntensity;
+    offsetY = (Math.random() - 0.5) * shakeIntensity;
+  }
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  ctx.fillStyle = "#05060b";
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  for (let i = 0; i < 80; i++) {
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    const x = (i * 73) % WIDTH;
+    const y = (i * 41) % HEIGHT;
+    ctx.fillRect(x, y, 1.5, 1.5);
+  }
+  tracers.forEach(t => {
+    const alpha = t.life / 0.12;
+    ctx.strokeStyle = "rgba(255,255,200," + alpha.toFixed(2) + ")";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(t.x1, t.y1);
+    ctx.lineTo(t.x2, t.y2);
+    ctx.stroke();
+  });
+  casings.forEach(c => {
+    ctx.fillStyle = "rgba(212,175,55," + (c.life / 0.8).toFixed(2) + ")";
+    ctx.fillRect(c.x, c.y, 4, 2);
+  });
+  drawPlayerWithArmor();
+  ctx.fillStyle = "#ffd966";
+  bullets.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  zombies.forEach(z => {
+    ctx.beginPath();
+    ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+    ctx.fillStyle = z.boss ? "#5f1f1f" : "#2f6f2f";
+    ctx.fill();
+    ctx.fillStyle = "#ff3b3b";
+    ctx.beginPath();
+    ctx.arc(z.x - 5, z.y - 4, 3, 0, Math.PI * 2);
+    ctx.arc(z.x + 5, z.y - 4, 3, 0, Math.PI * 2);
+    ctx.fill();
+    if (z.bleed > 0) {
+      ctx.strokeStyle = "rgba(255,0,0,0.6)";
+      ctx.beginPath();
+      ctx.arc(z.x, z.y, z.r + 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+  pickups.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    if (p.type === "heal") ctx.fillStyle = "#4caf50";
+    else if (p.type === "nuke") ctx.fillStyle = "#ffeb3b";
+    else if (p.type === "slow") ctx.fillStyle = "#03a9f4";
+    else if (p.type === "shield") ctx.fillStyle = "#9c27b0";
+    else if (p.type === "stamina") ctx.fillStyle = "#8bc34a";
+    else ctx.fillStyle = "#ffc107";
+    ctx.fill();
+  });
+  if (drone) {
+    ctx.save();
+    ctx.translate(drone.x, drone.y);
+    ctx.fillStyle = "#8a2be2";
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ff3bff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (shadowClone) {
+    ctx.save();
+    ctx.translate(shadowClone.x, shadowClone.y);
+    ctx.fillStyle = "rgba(50,0,80,0.8)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  if (!running && player.health <= 0) {
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle = "#ff3b3b";
+    ctx.font = "28px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("You Died", WIDTH / 2, HEIGHT / 2 - 10);
+    ctx.fillStyle = "#fff";
+    ctx.font = "16px Arial";
+    ctx.fillText("Final Score: " + score, WIDTH / 2, HEIGHT / 2 + 16);
+    ctx.fillText("Press Start to try again", WIDTH / 2, HEIGHT / 2 + 40);
+  }
+  ctx.restore();
+}
+
+// ===== GAME OVER / HIGH SCORE =====
+function handleGameOver() {
+  if (score > bestScore) bestScore = score;
+  if (wave > bestWave) bestWave = wave;
+  highScoreUI.style.display = "block";
+  highScoreList.innerHTML = `
+    <div>Best Score: ${bestScore}</div>
+    <div>Best Wave: ${bestWave}</div>
+    <div>Total Kills: ${totalKills}</div>
+  `;
+}
+
+// ===== SHOP =====
+let openShop = function() {
+  shopOpen = true;
+  shop.style.display = "block";
+  upgPointsEl.textContent = upgradePoints;
+  running = false;
+};
+let closeUpgradeShop = function() {
+  shopOpen = false;
+  shop.style.display = "none";
+  if (player.health > 0) {
+    running = true;
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+};
+function toggleShop(forceOpen) {
+  if (forceOpen || !shopOpen) openShop();
+  else closeUpgradeShop();
+}
+
+// ===== MAIN LOOP =====
+function loop(timestamp) {
+  const dt = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+  update(dt);
+  draw();
+  if (running || player.health <= 0) requestAnimationFrame(loop);
+}
+
+// ===== BUTTONS =====
+startBtn.addEventListener("click", () => startGame());
+openShopBtn.addEventListener("click", () => toggleShop(true));
+menuStart.addEventListener("click", () => startGame());
+menuInstructions.addEventListener("click", () => {});
+closeShop.onclick = () => closeUpgradeShop();
+
+summonMerchantBtn.onclick = () => {
+  if (merchantActive) return;
+  if (upgradePoints < 25) return;
+  upgradePoints -= 25;
+  upgHudEl.textContent = upgradePoints;
+  upgPointsEl.textContent = upgradePoints;
+  spawnMerchant();
+};
+
+// ===== PART 3: UPGRADES + PREVIEW =====
+const upgradeOrder = [
+  "fireRate","tripleShot","bulletSpeed","moveSpeed",
+  "damage","armor","reloadSpeed","critChance"
+];
+const upgradeDescriptions = {
+  fireRate: "Faster firing, longer barrel.",
+  tripleShot: "More projectiles per shot.",
+  bulletSpeed: "Faster bullets, hotter muzzle.",
+  moveSpeed: "Faster boots, more glow.",
+  damage: "Heavier gun body, harder hits.",
+  armor: "More plates, stronger shell.",
+  reloadSpeed: "Shorter reload, tighter mag.",
+  critChance: "Higher crit chance, red glow."
+};
+function buildUpgradeUI() {
+  upgradeList.innerHTML = "";
+  upgradeOrder.forEach(id => {
+    const up = upgrades[id];
+    const row = document.createElement("div");
+    row.className = "upgRow";
+    const btn = document.createElement("button");
+    btn.className = "upgBtn";
+    btn.textContent = up.name;
+    btn.dataset.upg = id;
+    const preview = document.createElement("div");
+    preview.className = "upgPreview";
+    preview.dataset.upgPreview = id;
+    const price = document.createElement("div");
+    price.className = "upgPrice";
+    price.dataset.upgPrice = id;
+    price.textContent = up.cost;
+    row.appendChild(btn);
+    row.appendChild(preview);
+    row.appendChild(price);
+    upgradeList.appendChild(row);
+    btn.onclick = () => tryBuyUpgrade(id);
+  });
+  updateUpgradeUI();
+}
+function updateUpgradeUI() {
+  upgradeOrder.forEach(id => {
+    const up = upgrades[id];
+    const priceEl = upgradeList.querySelector(`[data-upg-price="${id}"]`);
+    const previewEl = upgradeList.querySelector(`[data-upg-preview="${id}"]`);
+    if (priceEl) priceEl.textContent = up.cost;
+    if (previewEl) {
+      previewEl.style.position = "relative";
+      const ctxPreview = getPreviewContext(previewEl);
+      drawUpgradePreview(ctxPreview, id, up.level);
+    }
+  });
+}
+function tryBuyUpgrade(id) {
+  const up = upgrades[id];
+  if (!up) return;
+  if (upgradePoints < up.cost) return;
+  if (up.level >= up.max) return;
+  upgradePoints -= up.cost;
+  up.level++;
+  up.cost *= 2;
+  upgPointsEl.textContent = upgradePoints;
+  upgHudEl.textContent = upgradePoints;
+  applyUpgradeEffect(id);
+  applyGunStats();
+  updateAmmoHud();
+  updateUpgradeUI();
+}
+function applyUpgradeEffect(id) {
+  if (id === "moveSpeed") {
+    player.moveSpeed = 180 + upgrades.moveSpeed.level * 25;
+  } else if (id === "armor") {
+    player.armor += 10;
+  }
+}
+function getPreviewContext(previewEl) {
+  if (!previewEl._canvas) {
+    const c = document.createElement("canvas");
+    c.width = previewEl.clientWidth || 60;
+    c.height = previewEl.clientHeight || 60;
+    previewEl.appendChild(c);
+    previewEl._canvas = c;
+    previewEl._ctx = c.getContext("2d");
+  }
+  return previewEl._ctx;
+}
+function drawUpgradePreview(pctx, id, level) {
+  const w = pctx.canvas.width;
+  const h = pctx.canvas.height;
+  pctx.clearRect(0, 0, w, h);
+  const grad = pctx.createRadialGradient(w / 2, h / 2, 5, w / 2, h / 2, w / 2);
+  grad.addColorStop(0, "#050608");
+  grad.addColorStop(1, "#101c10");
+  pctx.fillStyle = grad;
+  pctx.fillRect(0, 0, w, h);
+  pctx.save();
+  pctx.translate(w / 2, h / 2 + 4);
+  pctx.scale(1.1, 0.9);
+  pctx.fillStyle = "#3b8f3b";
+  pctx.beginPath();
+  pctx.arc(0, 0, 12, 0, Math.PI * 2);
+  pctx.fill();
+  if (id === "armor" || id === "moveSpeed" || id === "reloadSpeed" || id === "critChance") {
+    const armorLvl = (id === "armor") ? level : upgrades.armor.level;
+    if (armorLvl >= 1) {
+      pctx.fillStyle = "#607d8b";
+      pctx.fillRect(-10, -16, 20, 5);
+    }
+    if (armorLvl >= 2) {
+      pctx.fillStyle = "#78909c";
+      pctx.fillRect(-14, -6, 4, 12);
+      pctx.fillRect(10, -6, 4, 12);
+    }
+    if (armorLvl >= 3) {
+      pctx.fillStyle = "#90a4ae";
+      pctx.fillRect(-8, -3, 16, 6);
+    }
+    if (armorLvl >= 4) {
+      pctx.strokeStyle = "#cfd8dc";
+      pctx.lineWidth = 2;
+      pctx.strokeRect(-12, -17, 24, 8);
+    }
+    if (armorLvl >= 5) {
+      pctx.strokeStyle = "#00e5ff";
+      pctx.lineWidth = 2;
+      pctx.beginPath();
+      pctx.arc(0, 0, 16, 0, Math.PI * 2);
+      pctx.stroke();
+    }
+  }
+  if (id === "moveSpeed") {
+    const lvl = level;
+    if (lvl > 0) {
+      pctx.fillStyle = "#8bc34a";
+      pctx.fillRect(-6, 10, 4, 4);
+      pctx.fillRect(2, 10, 4, 4);
+      if (lvl >= 3) {
+        pctx.fillStyle = "rgba(139,195,74,0.4)";
+        pctx.beginPath();
+        pctx.arc(-4, 12, 6, 0, Math.PI * 2);
+        pctx.arc(4, 12, 6, 0, Math.PI * 2);
+        pctx.fill();
+      }
+    }
+  }
+  let gunLength = 18;
+  let gunColor = "#333";
+  let muzzleColor = "#ff3b3b";
+  if (id === "fireRate") {
+    gunLength = 18 + level * 2;
+    gunColor = level >= 3 ? "#455a64" : "#333";
+  } else if (id === "damage") {
+    gunLength = 20 + level * 1.5;
+    gunColor = "#4e342e";
+  } else if (id === "bulletSpeed") {
+    gunLength = 18 + level * 1.5;
+    muzzleColor = level >= 3 ? "#ffeb3b" : "#ff3b3b";
+  } else if (id === "tripleShot") {
+    gunLength = 20;
+    gunColor = "#5d4037";
+  } else if (id === "reloadSpeed") {
+    gunLength = 18;
+    gunColor = "#37474f";
+  } else if (id === "critChance") {
+    gunLength = 18;
+    gunColor = "#b71c1c";
+    muzzleColor = "#ff5252";
+  }
+  pctx.fillStyle = gunColor;
+  pctx.fillRect(0, -3, gunLength, 6);
+  pctx.fillStyle = muzzleColor;
+  pctx.beginPath();
+  pctx.arc(gunLength, 0, 3, 0, Math.PI * 2);
+  pctx.fill();
+  pctx.restore();
+  pctx.fillStyle = "#8bc34a";
+  pctx.font = "7px Arial";
+  pctx.textAlign = "center";
+  pctx.fillText(upgradeDescriptions[id] || "", w / 2, h - 4);
+}
+function resizePreviewCanvas() {
+  previewCanvas.width = preview3D.clientWidth;
+  previewCanvas.height = preview3D.clientHeight;
+}
+function drawMainPreview() {
+  if (preview3D.style.display === "none") return;
+  const w = previewCanvas.width;
+  const h = previewCanvas.height;
+  pctx.clearRect(0, 0, w, h);
+  const grad = pctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
+  grad.addColorStop(0, "#050608");
+  grad.addColorStop(1, "#101c10");
+  pctx.fillStyle = grad;
+  pctx.fillRect(0, 0, w, h);
+  pctx.save();
+  pctx.translate(w / 2, h / 2 + 10);
+  pctx.scale(1.2, 1.0);
+  pctx.fillStyle = "#3b8f3b";
+  pctx.beginPath();
+  pctx.arc(0, 0, 18, 0, Math.PI * 2);
+  pctx.fill();
+  const armorLvl = upgrades.armor.level;
+  if (armorLvl >= 1) {
+    pctx.fillStyle = "#607d8b";
+    pctx.fillRect(-14, -24, 28, 6);
+  }
+  if (armorLvl >= 2) {
+    pctx.fillStyle = "#78909c";
+    pctx.fillRect(-20, -8, 6, 16);
+    pctx.fillRect(14, -8, 6, 16);
+  }
+  if (armorLvl >= 3) {
+    pctx.fillStyle = "#90a4ae";
+    pctx.fillRect(-10, -4, 20, 8);
+  }
+  if (armorLvl >= 4) {
+    pctx.strokeStyle = "#cfd8dc";
+    pctx.lineWidth = 2;
+    pctx.strokeRect(-16, -26, 32, 10);
+  }
+  if (armorLvl >= 5) {
+    pctx.strokeStyle = "#00e5ff";
+    pctx.lineWidth = 2;
+    pctx.beginPath();
+    pctx.arc(0, 0, 22, 0, Math.PI * 2);
+    pctx.stroke();
+  }
+  if (upgrades.moveSpeed.level > 0) {
+    pctx.fillStyle = "#8bc34a";
+    pctx.fillRect(-8, 16, 5, 5);
+    pctx.fillRect(3, 16, 5, 5);
+    if (upgrades.moveSpeed.level >= 3) {
+      pctx.fillStyle = "rgba(139,195,74,0.4)";
+      pctx.beginPath();
+      pctx.arc(-6, 18, 7, 0, Math.PI * 2);
+      pctx.arc(6, 18, 7, 0, Math.PI * 2);
+      pctx.fill();
+    }
+  }
+  const g = guns[currentGunIndex];
+  let gunLength = 24;
+  let gunColor = "#333";
+  let muzzleColor = "#ff3b3b";
+  if (g.name === "Pistol") {
+    gunLength = 24 + upgrades.fireRate.level * 2;
+    gunColor = upgrades.fireRate.level >= 3 ? "#455a64" : "#333";
+  } else if (g.name === "Shotgun") {
+    gunLength = 28 + upgrades.damage.level * 2;
+    gunColor = "#4e342e";
+  } else if (g.name === "Rifle") {
+    gunLength = 30 + upgrades.bulletSpeed.level * 2;
+    gunColor = "#263238";
+  }
+  if (upgrades.bulletSpeed.level >= 3) muzzleColor = "#ffeb3b";
+  if (upgrades.critChance.level > 0) { gunColor = "#b71c1c"; muzzleColor = "#ff5252"; }
+  pctx.fillStyle = gunColor;
+  pctx.fillRect(0, -4, gunLength, 8);
+  pctx.fillStyle = muzzleColor;
+  pctx.beginPath();
+  pctx.arc(gunLength, 0, 4, 0, Math.PI * 2);
+  pctx.fill();
+  if (upgrades.tripleShot.level > 0) {
+    pctx.fillStyle = "#ffcc80";
+    pctx.fillRect(4, -10, 4, 4);
+    pctx.fillRect(4, 6, 4, 4);
+  }
+  pctx.restore();
+  pctx.fillStyle = "#8bc34a";
+  pctx.font = "10px Arial";
+  pctx.textAlign = "center";
+  pctx.fillText("CURRENT BUILD", w / 2, 16);
+  pctx.fillText(`Gun: ${g.name}`, w / 2, 30);
+  pctx.fillText(`FR Lv${upgrades.fireRate.level} DMG Lv${upgrades.damage.level}`, w / 2, h - 24);
+  pctx.fillText(`ARM Lv${upgrades.armor.level} MS Lv${upgrades.moveSpeed.level}`, w / 2, h - 10);
+}
+function previewLoop() {
+  drawMainPreview();
+  requestAnimationFrame(previewLoop);
+}
+resizePreviewCanvas();
+preview3D.style.display = "block";
+previewLoop();
+const originalOpenShop = openShop;
+const originalCloseShop = closeUpgradeShop;
+openShop = function() {
+  originalOpenShop();
+  buildUpgradeUI();
+  preview3D.style.display = "block";
+};
+closeUpgradeShop = function() {
+  originalCloseShop();
+  preview3D.style.display = "block";
+};
+closeShop.onclick = () => closeUpgradeShop();
+openShopBtn.onclick = () => openShop(true);
+buildUpgradeUI();
+updateUpgradeUI();
+drawMainPreview();
+
+// initial
+applyGunStats();
+updateAmmoHud();
+draw();
+</script>
+</body>
+</html>
+
